@@ -43,6 +43,13 @@ brew install ai-12345678/tap/gost
 "$(brew --prefix ai-12345678/tap/gost)/bin/gost" -V
 ```
 
+Homebrew automatically selects the binary for your Mac. Both archives are also available directly from the GOST release.
+
+| Mac | Architecture | Download |
+| --- | --- | --- |
+| Intel | `x86_64` | [gost_3.3.3_darwin_amd64.tar.gz](https://github.com/go-gost/gost/releases/download/v3.3.3/gost_3.3.3_darwin_amd64.tar.gz) |
+| Apple Silicon | `arm64` | [gost_3.3.3_darwin_arm64.tar.gz](https://github.com/go-gost/gost/releases/download/v3.3.3/gost_3.3.3_darwin_arm64.tar.gz) |
+
 ## Postman CLI 1.59.0
 
 ```bash
