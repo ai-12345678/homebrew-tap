@@ -78,18 +78,20 @@ uv downloads a prebuilt CPython 3 for your platform into `UV_PYTHON_INSTALL_DIR`
 ```bash
 brew trust --formula ai-12345678/tap/bcecmd
 brew install ai-12345678/tap/bcecmd
-bcecmd --version
+bce --version
 ```
 
-BOS CMD runs as `bcecmd`. The older Python-based BOS CLI used `bce bos`. Configure your access key, secret key, and bucket region interactively with `bcecmd -c`, then use these commands with your own bucket and object names.
+If you already installed `bcecmd` from this tap, run `brew update` and `brew upgrade ai-12345678/tap/bcecmd` to get the `bce` command. Homebrew links `bce` to `bcecmd`, so both names use the same BOS configuration.
+
+Configure your access key, secret key, and bucket region interactively with `bce -c`, then use these commands with your own bucket and object names.
 
 ```bash
-bcecmd bos ls
-bcecmd bos ls bos:/my-bucket/
-bcecmd bos cp bos:/my-bucket/example.txt ./example.txt
+bce bos ls
+bce bos ls bos:/my-bucket/
+bce bos cp bos:/my-bucket/example.txt ./example.txt
 ```
 
-You can also run the official binary directly after extracting its ZIP. See the [Baidu BOS CMD documentation](https://cloud.baidu.com/doc/BOS/s/hjwvyqds3) for more commands.
+For a standalone download, extract the ZIP and run the official binary as `./bcecmd`. See the [Baidu BOS CMD documentation](https://cloud.baidu.com/doc/BOS/s/hjwvyqds3) for more commands.
 
 | Platform | Standalone download |
 | --- | --- |
