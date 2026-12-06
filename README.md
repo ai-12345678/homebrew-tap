@@ -72,3 +72,28 @@ python3_path="$(./uv --no-config python find --managed-python --no-project 3)"
 ```
 
 uv downloads a prebuilt CPython 3 for your platform into `UV_PYTHON_INSTALL_DIR`. Run Python using the path returned by `uv python find`. With `--no-bin`, uv leaves your existing `python3` command in place and skips creating a launcher in your bin directory.
+
+## Baidu BOS CMD 0.5.18
+
+```bash
+brew trust --formula ai-12345678/tap/bcecmd
+brew install ai-12345678/tap/bcecmd
+bcecmd --version
+```
+
+BOS CMD runs as `bcecmd`. The older Python-based BOS CLI used `bce bos`. Configure your access key, secret key, and bucket region interactively with `bcecmd -c`, then use these commands with your own bucket and object names.
+
+```bash
+bcecmd bos ls
+bcecmd bos ls bos:/my-bucket/
+bcecmd bos cp bos:/my-bucket/example.txt ./example.txt
+```
+
+You can also run the official binary directly after extracting its ZIP. See the [Baidu BOS CMD documentation](https://cloud.baidu.com/doc/BOS/s/hjwvyqds3) for more commands.
+
+| Platform | Standalone download |
+| --- | --- |
+| macOS Intel | [mac-bcecmd-0.5.18.zip](https://doc.bce.baidu.com/bos-optimization/mac-bcecmd-0.5.18.zip) |
+| macOS Apple Silicon | [arm64-mac-bcecmd-0.5.18.zip](https://doc.bce.baidu.com/bos-optimization/arm64-mac-bcecmd-0.5.18.zip) |
+| Linux x86-64 | [linux-bcecmd-0.5.18.zip](https://doc.bce.baidu.com/bos-optimization/linux-bcecmd-0.5.18.zip) |
+| Linux ARM64 | [arm64-linux-bcecmd-0.5.18.zip](https://doc.bce.baidu.com/bos-optimization/arm64-linux-bcecmd-0.5.18.zip) |
