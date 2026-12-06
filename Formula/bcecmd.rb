@@ -3,6 +3,7 @@ class Bcecmd < Formula
   homepage "https://cloud.baidu.com/doc/BOS/s/qjwvyqegc"
   version "0.5.18"
   license :cannot_represent
+  revision 1
 
   on_macos do
     on_arm do
@@ -30,9 +31,11 @@ class Bcecmd < Formula
 
   def install
     bin.install "bcecmd"
+    bin.install_symlink bin/"bcecmd" => "bce"
   end
 
   test do
-    assert_match "bcecmd v#{version}", shell_output("#{bin}/bcecmd --version")
+    assert_match "bcecmd v#{version}", shell_output("#{bin}/bce --version")
+    assert_match "bos ls", shell_output("#{bin}/bce --conf-path #{testpath} bos ls --help")
   end
 end
