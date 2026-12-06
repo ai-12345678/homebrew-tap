@@ -57,3 +57,18 @@ brew trust --formula ai-12345678/tap/postman-cli
 brew install ai-12345678/tap/postman-cli
 postman --version
 ```
+
+## Python 3 (standalone via uv)
+
+Download the [standalone uv archive](https://github.com/astral-sh/uv/releases/latest) for your OS and CPU architecture. On macOS, choose `aarch64-apple-darwin` for Apple Silicon or `x86_64-apple-darwin` for Intel. Extract the archive and open a terminal in the directory containing the `uv` executable.
+
+On macOS or Linux, run:
+
+```bash
+export UV_PYTHON_INSTALL_DIR="$HOME/.local/share/uv/python"
+./uv --no-config python install --no-bin 3
+python3_path="$(./uv --no-config python find --managed-python --no-project 3)"
+"$python3_path" --version
+```
+
+uv downloads a prebuilt CPython 3 for your platform into `UV_PYTHON_INSTALL_DIR`. Run Python using the path returned by `uv python find`. With `--no-bin`, uv leaves your existing `python3` command in place and skips creating a launcher in your bin directory.
