@@ -99,3 +99,18 @@ For a standalone download, extract the ZIP and run the official binary as `./bce
 | macOS Apple Silicon | [arm64-mac-bcecmd-0.5.18.zip](https://doc.bce.baidu.com/bos-optimization/arm64-mac-bcecmd-0.5.18.zip) |
 | Linux x86-64 | [linux-bcecmd-0.5.18.zip](https://doc.bce.baidu.com/bos-optimization/linux-bcecmd-0.5.18.zip) |
 | Linux ARM64 | [arm64-linux-bcecmd-0.5.18.zip](https://doc.bce.baidu.com/bos-optimization/arm64-linux-bcecmd-0.5.18.zip) |
+
+## Skopeo 1.25.2
+
+```bash
+brew trust --formula ai-12345678/tap/skopeo
+brew install ai-12345678/tap/skopeo
+skopeo --version
+```
+
+This formula builds from upstream source using the Homebrew core build configuration. No custom bottles are published. Skopeo can inspect and copy registry images without a Docker daemon.
+
+```bash
+skopeo inspect docker://docker.io/library/ubuntu:22.04
+skopeo copy docker://docker.io/library/ubuntu:22.04 oci:./ubuntu-oci:22.04
+```
