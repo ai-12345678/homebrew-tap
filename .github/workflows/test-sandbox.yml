@@ -1,0 +1,29 @@
+name: Test sandbox on Apple Silicon
+on:
+  push:
+    branches: [main]
+    paths:
+      - Formula/sandbox.rb
+      - dist/sandbox/**
+      - .github/workflows/test-sandbox.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  install:
+    runs-on: macos-15
+    timeout-minutes: 15
+    steps:
+      - name: Install and test the public formula
+        run: |
+          test "$(uname -m)" = arm64
+          brew update
+          brew tap superradcompany/tap
+          brew tap ai-12345678/tap
+          brew trust --formula superradcompany/tap/microsandbox
+          brew trust --formula ai-12345678/tap/sandbox
+          brew install ai-12345678/tap/sandbox
+          msb --version
+          brew test ai-12345678/tap/sandbox

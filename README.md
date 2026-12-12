@@ -114,3 +114,23 @@ This formula builds from upstream source using the Homebrew core build configura
 skopeo inspect docker://docker.io/library/ubuntu:22.04
 skopeo copy docker://docker.io/library/ubuntu:22.04 oci:./ubuntu-oci:22.04
 ```
+
+## Sandbox
+
+For Apple Silicon Macs only. This preview packages the signed ARM64 CLI from build `b09f533` (2026-12-11). The embedded Linux ARM64 port agent is included. Homebrew installs the official Microsandbox runtime as a dependency.
+
+```bash
+brew tap superradcompany/tap
+brew tap ai-12345678/tap
+brew trust --formula superradcompany/tap/microsandbox
+brew trust --formula ai-12345678/tap/sandbox
+brew install ai-12345678/tap/sandbox
+sandbox --help
+brew test ai-12345678/tap/sandbox
+```
+
+Run `sandbox ./demo` as your normal user to start a workspace. The first launch downloads Ubuntu 22.04. Running the same command again reuses the project disk.
+
+[Download the macOS ARM64 archive](https://raw.githubusercontent.com/ai-12345678/homebrew-tap/be7c4fa85ed04cd4de6c852f141e652700c828e1/dist/sandbox/2026.12.11/sandbox-darwin-arm64.tar.gz) · [SHA256SUMS](https://raw.githubusercontent.com/ai-12345678/homebrew-tap/be7c4fa85ed04cd4de6c852f141e652700c828e1/dist/sandbox/2026.12.11/SHA256SUMS)
+
+For manual installation, install `superradcompany/tap/microsandbox` first, then run `shasum -a 256 -c SHA256SUMS` in the download directory before extracting the archive.
