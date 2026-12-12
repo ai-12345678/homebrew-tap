@@ -100,6 +100,20 @@ For a standalone download, extract the ZIP and run the official binary as `./bce
 | Linux x86-64 | [linux-bcecmd-0.5.18.zip](https://doc.bce.baidu.com/bos-optimization/linux-bcecmd-0.5.18.zip) |
 | Linux ARM64 | [arm64-linux-bcecmd-0.5.18.zip](https://doc.bce.baidu.com/bos-optimization/arm64-linux-bcecmd-0.5.18.zip) |
 
+## Android Debug Bridge (adb) 37.0.3
+
+Install just `adb` from Google's [Android SDK Platform-Tools](https://developer.android.com/tools/releases/platform-tools) on macOS 11 or later (Apple Silicon or Intel) or Linux x86-64. Android Studio is optional.
+
+```bash
+brew update
+brew tap ai-12345678/tap
+brew trust --formula ai-12345678/tap/adb
+brew install ai-12345678/tap/adb
+adb version
+```
+
+If you already have `adb` from the `android-platform-tools` cask, you can keep using that copy. Both packages link the same command. To list connected devices and emulators, run `adb devices -l`.
+
 ## Skopeo 1.25.2
 
 ```bash
