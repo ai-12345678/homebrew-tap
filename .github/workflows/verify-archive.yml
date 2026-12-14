@@ -1,0 +1,21 @@
+name: Verify sandbox archive on Apple Silicon
+on:
+  push:
+    branches: [verify/sandbox-2026.12.14]
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - run: |
+          cd dist/sandbox/2026.12.14
+          shasum -a 256 -c SHA256SUMS
+          tar -xzf sandbox-darwin-arm64.tar.gz
+          codesign --verify --strict --verbose=2 sandbox
+          ./sandbox --help | grep -F 'sandbox start PROJECT'
+          ./sandbox --help | grep -F 'sandbox stop PROJECT'
+          ./sandbox completion zsh | zsh -n
