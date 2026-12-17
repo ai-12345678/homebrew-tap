@@ -131,7 +131,7 @@ skopeo copy docker://docker.io/library/ubuntu:22.04 oci:./ubuntu-oci:22.04
 
 ## Sandbox
 
-For Apple Silicon Macs only. This preview packages the signed ARM64 CLI from build `1b10401` (2026-12-14). The embedded Linux ARM64 port agent is included. Homebrew installs the official Microsandbox runtime as a dependency.
+Sandbox 2026.12.17 for Apple Silicon Macs packages the ad-hoc signed CLI from build `ff8a34d` with its embedded Linux ARM64 port agent. Homebrew installs the official Microsandbox runtime as a dependency.
 
 ```bash
 brew tap superradcompany/tap
@@ -143,8 +143,12 @@ sandbox --help
 brew test ai-12345678/tap/sandbox
 ```
 
-Run `sandbox ./demo` as your normal user to start a workspace. The first launch downloads Ubuntu 22.04. Running the same command again reuses the project disk. Use `sandbox start ./demo` to start it in the background, `sandbox status demo` to check it, and `sandbox stop demo` to end its sessions and release forwarded ports.
+To upgrade an existing installation, run `brew update && brew upgrade ai-12345678/tap/sandbox`.
 
-[Download the macOS ARM64 archive](https://raw.githubusercontent.com/ai-12345678/homebrew-tap/fd079a83a73f2088a9b1a6d28dddb6610b5e6ac3/dist/sandbox/2026.12.14/sandbox-darwin-arm64.tar.gz) · [SHA256SUMS](https://raw.githubusercontent.com/ai-12345678/homebrew-tap/fd079a83a73f2088a9b1a6d28dddb6610b5e6ac3/dist/sandbox/2026.12.14/SHA256SUMS)
+Run `sandbox ./demo` as your normal user to start a workspace with Ubuntu 22.04. To choose a different OCI image for a new workspace, run `sandbox ./demo-24 -r ubuntu:24.04`. Microsandbox pulls the image if needed. Each project reuses its disk, so use a new directory to switch images.
+
+Use `sandbox start ./demo` to start the project in the background, `sandbox status ./demo` to check it, and `sandbox stop ./demo` to end its sessions and release forwarded ports.
+
+[Download the macOS ARM64 archive](https://raw.githubusercontent.com/ai-12345678/homebrew-tap/d671df84cc24de54732f1f2bc6d74ae52b807cb1/dist/sandbox/2026.12.17/sandbox-darwin-arm64.tar.gz) · [SHA256SUMS](https://raw.githubusercontent.com/ai-12345678/homebrew-tap/d671df84cc24de54732f1f2bc6d74ae52b807cb1/dist/sandbox/2026.12.17/SHA256SUMS)
 
 For manual installation, install `superradcompany/tap/microsandbox` first, then run `shasum -a 256 -c SHA256SUMS` in the download directory before extracting the archive.
