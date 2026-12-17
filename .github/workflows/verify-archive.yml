@@ -22,7 +22,7 @@ jobs:
           tar -xzf sandbox-darwin-arm64.tar.gz
           test "$(lipo -archs sandbox)" = arm64
           codesign --verify --strict --verbose=2 sandbox
-          codesign -d --entitlements - sandbox > "$RUNNER_TEMP/entitlements.plist"
+          codesign -d --entitlements - --xml sandbox > "$RUNNER_TEMP/entitlements.plist"
           test "$(/usr/libexec/PlistBuddy -c 'Print :com.apple.security.virtualization' "$RUNNER_TEMP/entitlements.plist")" = true
           ./sandbox --help | grep -F 'sandbox start PROJECT'
           ./sandbox --help | grep -F 'sandbox stop PROJECT'
