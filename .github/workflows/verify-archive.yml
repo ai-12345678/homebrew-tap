@@ -1,0 +1,48 @@
+name: Verify sandbox archive on Apple Silicon
+on:
+  push:
+    branches: [verify/sandbox-2026.12.17]
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: macos-15
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - name: Check archive, virtualization entitlement and CLI
+        working-directory: dist/sandbox/2026.12.17
+        run: |
+          set -euo pipefail
+          test "$(uname -m)" = arm64
+          shasum -a 256 -c SHA256SUMS
+          test "$(tar -tzf sandbox-darwin-arm64.tar.gz)" = sandbox
+          tar -xzf sandbox-darwin-arm64.tar.gz
+          test "$(lipo -archs sandbox)" = arm64
+          codesign --verify --strict --verbose=2 sandbox
+          codesign -d --entitlements - sandbox > "$RUNNER_TEMP/entitlements.plist"
+          test "$(/usr/libexec/PlistBuddy -c 'Print :com.apple.security.virtualization' "$RUNNER_TEMP/entitlements.plist")" = true
+          ./sandbox --help | grep -F 'sandbox start PROJECT'
+          ./sandbox --help | grep -F 'sandbox stop PROJECT'
+          ./sandbox completion zsh | zsh -n
+      - name: Check the OCI image and hostname sent to msb without starting a VM
+        working-directory: dist/sandbox/2026.12.17
+        run: |
+          set -euo pipefail
+          export HOME="$RUNNER_TEMP/test-home" PATH="$RUNNER_TEMP:$PATH"
+          mkdir -p "$HOME"
+          cat > "$RUNNER_TEMP/msb" <<'SH'
+          #!/bin/sh
+          case "$1" in
+            list) exit 0 ;;
+            create) echo "$*" > "$HOME/create-args"; exit 17 ;;
+            *) exit 1 ;;
+          esac
+          SH
+          chmod +x "$RUNNER_TEMP/msb"
+          status=0
+          ./sandbox "$HOME/demo" -r ubuntu:24.04 -- /bin/true || status=$?
+          test "$status" = 125
+          grep -E '^create --local .* --hostname sandbox-[0-9]{8}-001 .* ubuntu:24\.04$' "$HOME/create-args"
