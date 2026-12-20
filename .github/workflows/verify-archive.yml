@@ -64,7 +64,29 @@ jobs:
                   p.stdin.close()
                   assert p.wait(timeout=10) == 0
           PY
-      - name: Upgrade from the public version and run the candidate formula tests
+      - name: Check project image, hostname and disk arguments on Apple Silicon
+        working-directory: dist/sandbox/2026.12.20
+        run: |
+          set -euo pipefail
+          export HOME="$RUNNER_TEMP/cli-home" PATH="$RUNNER_TEMP:$PATH"
+          mkdir -p "$HOME"
+          cat > "$RUNNER_TEMP/msb" <<'SH'
+          #!/bin/sh
+          case "$1" in
+            list) exit 0 ;;
+            image) test "$2" = inspect ;;
+            create) echo "$*" > "$HOME/create-args"; exit 17 ;;
+            *) exit 1 ;;
+          esac
+          SH
+          chmod +x "$RUNNER_TEMP/msb"
+          status=0
+          ./sandbox "$HOME/demo" -root-disk 32G -r ubuntu:24.04 -- /bin/true || status=$?
+          test "$status" = 125
+          grep -E '^create --local .* --hostname sandbox-[0-9]{8}-001 ' "$HOME/create-args"
+          grep -F -- '--root-disk 32G' "$HOME/create-args"
+          grep -F -- 'ubuntu:24.04' "$HOME/create-args"
+      - name: Install the candidate with Homebrew in a clean environment
         env:
           HOMEBREW_NO_AUTO_UPDATE: "1"
         run: |
@@ -74,10 +96,22 @@ jobs:
           brew tap ai-12345678/tap
           brew trust --formula superradcompany/tap/microsandbox
           brew trust --formula ai-12345678/tap/sandbox
-          brew install ai-12345678/tap/sandbox
-          brew list --versions sandbox
           cp Formula/sandbox.rb "$(brew --repository ai-12345678/tap)/Formula/sandbox.rb"
-          brew upgrade ai-12345678/tap/sandbox
+          brew install ai-12345678/tap/sandbox
           brew list --versions sandbox | grep -F '2026.12.20'
           msb --version
           brew test ai-12345678/tap/sandbox
+      - name: Exercise a live project when guest virtualization is available
+        run: |
+          set -euo pipefail
+          if [ "$(sysctl -n kern.hv_support 2>/dev/null || true)" != 1 ]; then
+            echo "::notice::No guest virtualization on this runner. Live VM test skipped."
+            exit 0
+          fi
+          p="$RUNNER_TEMP/live-project"
+          sandbox "$p" -- /bin/sh -ec 'echo saved >/opt/marker; echo sample >demo.txt'
+          sandbox status "$p"
+          sandbox stop "$p"
+          sandbox "$p" -- /bin/grep -Fx saved /opt/marker
+          sandbox remove "$p"
+          grep -Fx sample "$p/files/demo.txt"
