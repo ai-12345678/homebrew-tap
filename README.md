@@ -131,7 +131,7 @@ skopeo copy docker://docker.io/library/ubuntu:22.04 oci:./ubuntu-oci:22.04
 
 ## Sandbox
 
-Sandbox 2026.12.17 for Apple Silicon Macs packages the ad-hoc signed CLI from build `ff8a34d` with its embedded Linux ARM64 port agent. Homebrew installs the official Microsandbox runtime as a dependency.
+Sandbox 2026.12.20 for Apple Silicon Macs packages the ad-hoc signed CLI from build `4510663` with its embedded Linux ARM64 port agent. Homebrew installs the official Microsandbox runtime as a dependency.
 
 ```bash
 brew tap superradcompany/tap
@@ -143,12 +143,16 @@ sandbox --help
 brew test ai-12345678/tap/sandbox
 ```
 
-To upgrade an existing installation, run `brew update && brew upgrade ai-12345678/tap/sandbox`.
+To upgrade an existing installation, run `brew update && brew upgrade ai-12345678/tap/sandbox`. Restart connected agent clients to load the updated MCP server. Verify the installed version with `brew list --versions sandbox`.
 
 Run `sandbox ./demo` as your normal user to start a workspace with Ubuntu 22.04. To choose a different OCI image for a new workspace, run `sandbox ./demo-24 -r ubuntu:24.04`. Microsandbox pulls the image if needed. Each project reuses its disk, so use a new directory to switch images.
 
-Use `sandbox start ./demo` to start the project in the background, `sandbox status ./demo` to check it, and `sandbox stop ./demo` to end its sessions and release forwarded ports.
+Exit the terminal to leave the project running. Use `sandbox list` to see project paths and status. Run `sandbox stop ./demo` to end its tasks and release forwarded ports. Reopen it with `sandbox ./demo`. The `remove` command permanently deletes the system disk and retains the host workspace in `files/`.
 
-[Download the macOS ARM64 archive](https://raw.githubusercontent.com/ai-12345678/homebrew-tap/d671df84cc24de54732f1f2bc6d74ae52b807cb1/dist/sandbox/2026.12.17/sandbox-darwin-arm64.tar.gz) · [SHA256SUMS](https://raw.githubusercontent.com/ai-12345678/homebrew-tap/d671df84cc24de54732f1f2bc6d74ae52b807cb1/dist/sandbox/2026.12.17/SHA256SUMS)
+Concurrent MCP connections to the same project now serialize file publication. If `edit_file` reports `file changed since read`, read the latest file and reapply the change. `write_file` replaces the complete file. External editors and shell commands do not participate in this lock.
+
+[macOS usage and upgrade guide](https://ai-12345678.github.io/linux/mac-sandbox.html)
+
+[Download the macOS ARM64 archive](https://raw.githubusercontent.com/ai-12345678/homebrew-tap/1d6206a4bdd569e554d022c77aedcb3da007a8ae/dist/sandbox/2026.12.20/sandbox-darwin-arm64.tar.gz) · [SHA256SUMS](https://raw.githubusercontent.com/ai-12345678/homebrew-tap/1d6206a4bdd569e554d022c77aedcb3da007a8ae/dist/sandbox/2026.12.20/SHA256SUMS)
 
 For manual installation, install `superradcompany/tap/microsandbox` first, then run `shasum -a 256 -c SHA256SUMS` in the download directory before extracting the archive.
