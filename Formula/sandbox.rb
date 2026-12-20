@@ -1,9 +1,9 @@
 class Sandbox < Formula
   desc "Run project workspaces in Linux microVMs using Microsandbox"
   homepage "https://github.com/ai-12345678/homebrew-tap#sandbox"
-  url "https://raw.githubusercontent.com/ai-12345678/homebrew-tap/d671df84cc24de54732f1f2bc6d74ae52b807cb1/dist/sandbox/2026.12.17/sandbox-darwin-arm64.tar.gz"
-  version "2026.12.17"
-  sha256 "3da24ba1f5407dc08e0c9cedc6af9f66e34a6f19cb82bb858702ddc43d116e03"
+  url "https://raw.githubusercontent.com/ai-12345678/homebrew-tap/1d6206a4bdd569e554d022c77aedcb3da007a8ae/dist/sandbox/2026.12.20/sandbox-darwin-arm64.tar.gz"
+  version "2026.12.20"
+  sha256 "139251dd781882c8da2e6ded2fb759bfb37848a4054b43b370be646ec6b4762c"
 
   depends_on arch: :arm64
   depends_on :macos
@@ -16,9 +16,12 @@ class Sandbox < Formula
   test do
     system "/usr/bin/codesign", "--verify", "--strict", bin/"sandbox"
     help = shell_output("#{bin}/sandbox --help")
-    assert_match "sandbox start PROJECT", help
+    assert_match "sandbox list", help
+    assert_match "sandbox remove PROJECT", help
     assert_match "sandbox stop PROJECT", help
-    assert_match "OCI image reference", shell_output("#{bin}/sandbox demo -r ./rootfs.tar 2>&1", 2)
+    assert_match "sandbox mcp PROJECT", help
+    assert_match "sandbox pull IMAGE", help
+    assert_match "ROOTFS.tar", help
     assert_match "_sandbox_complete", shell_output("#{bin}/sandbox completion zsh")
   end
 end

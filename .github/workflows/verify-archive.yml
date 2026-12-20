@@ -1,0 +1,83 @@
+name: Verify sandbox archive on Apple Silicon
+on:
+  push:
+    branches: [verify/sandbox-2026.12.20]
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: macos-15
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - name: Check archive, virtualization entitlement and CLI
+        working-directory: dist/sandbox/2026.12.20
+        run: |
+          set -euo pipefail
+          test "$(uname -m)" = arm64
+          shasum -a 256 -c SHA256SUMS
+          test "$(tar -tzf sandbox-darwin-arm64.tar.gz)" = sandbox
+          tar -xzf sandbox-darwin-arm64.tar.gz
+          test "$(lipo -archs sandbox)" = arm64
+          codesign --verify --strict --verbose=2 sandbox
+          codesign -d --entitlements - --xml sandbox > "$RUNNER_TEMP/entitlements.plist"
+          test "$(/usr/libexec/PlistBuddy -c 'Print :com.apple.security.virtualization' "$RUNNER_TEMP/entitlements.plist")" = true
+          ./sandbox --help | grep -F 'sandbox mcp PROJECT'
+          ./sandbox --help | grep -F 'sandbox stop PROJECT'
+          ./sandbox completion zsh | zsh -n
+      - name: Verify the MCP writer waits for another process on macOS
+        working-directory: dist/sandbox/2026.12.20
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import fcntl, json, os, pathlib, select, subprocess, tempfile
+          with tempfile.TemporaryDirectory() as tmp:
+              proj = pathlib.Path(tmp).resolve() / 'test-project'
+              state = proj / '.sandbox'
+              state.mkdir(mode=0o700, parents=True)
+              (state / 'project.toml').write_text(f'''[identity]
+          version = 1
+          id = "00112233445566778899aabbccddeeff"
+          backend = "darwin"
+          arch = "arm64"
+          host = "mac"
+          last_path = "{proj}"
+          state_inode = {state.stat().st_ino}
+          ''')
+              fd = os.open(state, os.O_RDONLY)
+              fcntl.flock(fd, fcntl.LOCK_EX)
+              env = dict(os.environ, HOME=tmp, PATH='/usr/bin:/bin')
+              with subprocess.Popen(['./sandbox','mcp',str(proj)], stdin=subprocess.PIPE, stdout=subprocess.PIPE, text=True, env=env) as p:
+                  def send(i, method, params):
+                      print(json.dumps(dict(jsonrpc='2.0',id=i,method=method,params=params)),file=p.stdin,flush=True)
+                  send(1,'initialize',{'protocolVersion':'2025-11-25'})
+                  assert 'result' in json.loads(p.stdout.readline())
+                  send(2,'tools/call',{'name':'write_file','arguments':{'path':'test','content':'ok'}})
+                  assert not select.select([p.stdout],[],[],2)[0], 'write did not wait for lock'
+                  os.close(fd)
+                  assert select.select([p.stdout],[],[],12)[0], 'write did not resume'
+                  reply=json.loads(p.stdout.readline())
+                  # No msb is on PATH. The request must reach the launcher after unlock.
+                  assert reply['result']['isError'] and 'lock MCP' not in str(reply), reply
+                  p.stdin.close()
+                  assert p.wait(timeout=10) == 0
+          PY
+      - name: Upgrade from the public version and run the candidate formula tests
+        env:
+          HOMEBREW_NO_AUTO_UPDATE: "1"
+        run: |
+          set -euo pipefail
+          brew update
+          brew tap superradcompany/tap
+          brew tap ai-12345678/tap
+          brew trust --formula superradcompany/tap/microsandbox
+          brew trust --formula ai-12345678/tap/sandbox
+          brew install ai-12345678/tap/sandbox
+          brew list --versions sandbox
+          cp Formula/sandbox.rb "$(brew --repository ai-12345678/tap)/Formula/sandbox.rb"
+          brew upgrade ai-12345678/tap/sandbox
+          brew list --versions sandbox | grep -F '2026.12.20'
+          msb --version
+          brew test ai-12345678/tap/sandbox
